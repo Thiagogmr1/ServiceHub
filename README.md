@@ -16,6 +16,7 @@ O projeto está atualmente em uma versão inicial funcional, com operações de 
 - [Como executar](#como-executar)
 - [Testes](#testes)
 - [Documentação da API](#documentação-da-api)
+- [Política de depreciação](#política-de-depreciação)
 - [Limitações atuais](#limitações-atuais)
 - [Próximos passos recomendados](#próximos-passos-recomendados)
 
@@ -338,6 +339,18 @@ As principais configurações estão em [`application.properties`](src/main/reso
 - Inclusão de mensagens e stack traces nos erros HTTP.
 
 As configurações de SQL detalhado, atualização automática do schema e exposição de stack traces são apropriadas apenas para desenvolvimento e devem ser revistas antes de uma implantação em produção.
+
+## Política de depreciação
+
+Quando uma mudança incompatível (*breaking change*) exigir uma nova versão de rota ou contrato, o ServiceHub segue quatro etapas:
+
+1. **Anunciar:** registrar a depreciação no changelog, na documentação OpenAPI (`deprecated: true`) e no aviso aos consumidores, informando a data de desligamento.
+2. **Conviver:** manter a versão antiga e a nova em paralelo durante um prazo mínimo de **90 dias** para migração.
+3. **Avisar nas respostas HTTP:** incluir os cabeçalhos padrão RFC 9745 e RFC 8594 nas rotas depreciadas:
+   - `Deprecation: @<unix-timestamp>` (data de início da depreciação);
+   - `Sunset: <HTTP-date>` (data prevista de desligamento);
+   - `Link: <url-guia-migracao>; rel="deprecation"`.
+4. **Desligar:** após o prazo de `Sunset`, a rota antiga passa a responder `410 Gone` com referência para o guia de migração.
 
 ## Limitações atuais
 
