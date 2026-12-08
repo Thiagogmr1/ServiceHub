@@ -8,4 +8,8 @@ import java.util.List;
 public interface ProviderRepository extends JpaRepository<Provider, Long> {
 
     List<Provider> findByServiceContainingIgnoreCase(String service);
+
+    boolean existsByEmail(String email);
+
+    boolean existsByEmailAndIdNot(String email, Long id);
 }
