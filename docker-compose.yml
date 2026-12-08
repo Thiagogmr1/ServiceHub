@@ -17,6 +17,7 @@ services:
       retries: 10
     networks:
       - servicehub-net
+    restart: unless-stopped
 
   api:
     build:
@@ -37,9 +38,11 @@ services:
         condition: service_healthy
     networks:
       - servicehub-net
+    restart: unless-stopped
 
 volumes:
   postgres_data:
 
 networks:
   servicehub-net:
+    driver: bridge
