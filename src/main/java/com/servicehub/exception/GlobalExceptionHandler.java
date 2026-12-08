@@ -2,6 +2,7 @@ package com.servicehub.exception;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.security.access.AccessDeniedException;
@@ -51,6 +52,24 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<ErrorResponse> handleAccessDenied(AccessDeniedException ex) {
         return build(HttpStatus.FORBIDDEN, "Acesso negado para o seu perfil", null);
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ErrorResponse> handleIntegrity(DataIntegrityViolationException ex) {
+        return build(HttpStatus.CONFLICT, "Conflito com dados já existentes", null);
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ErrorResponse> handleUnexpected(Exception ex) throws Exception {
+        if (ex instanceof org.springframework.web.ErrorResponse springError) {
+            // 404 de rota, 405, 415 etc.: mantém o status que o Spring já definiu
+            HttpStatus status = HttpStatus.valueOf(springError.getStatusCode().value());
+            return build(status, status.getReasonPhrase(), null);
+        }
+        if (ex instanceof AuthenticationException || ex instanceof AccessDeniedException) {
+            throw ex;
+        }
+        return build(HttpStatus.INTERNAL_SERVER_ERROR, "Erro interno do servidor", null);
     }
 
     private ResponseEntity<ErrorResponse> build(HttpStatus status, String message, Map<String, String> errors) {
