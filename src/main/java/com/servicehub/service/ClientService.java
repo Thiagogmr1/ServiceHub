@@ -8,11 +8,13 @@ import com.servicehub.repository.ClientRepository;
 import com.servicehub.util.InputSanitizer;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
 @Service
+@Transactional
 public class ClientService {
 
     private final ClientRepository clientRepository;
@@ -21,15 +23,20 @@ public class ClientService {
         this.clientRepository = clientRepository;
     }
 
+    @Transactional(readOnly = true)
     public List<ClientResponse> findAll() {
         return clientRepository.findAll().stream().map(ClientResponse::from).toList();
     }
 
+    @Transactional(readOnly = true)
     public ClientResponse findById(Long id) {
         return ClientResponse.from(getOrThrow(id));
     }
 
     public ClientResponse create(ClientRequest request) {
+        if (clientRepository.existsByEmail(request.email())) {
+            throw emailInUse();
+        }
         Client client = new Client();
         client.setName(InputSanitizer.sanitize(request.name()));
         client.setEmail(request.email());
@@ -39,6 +46,9 @@ public class ClientService {
 
     public ClientResponse update(Long id, ClientRequest request) {
         Client client = getOrThrow(id);
+        if (clientRepository.existsByEmailAndIdNot(request.email(), id)) {
+            throw emailInUse();
+        }
         client.setName(InputSanitizer.sanitize(request.name()));
         client.setEmail(request.email());
         client.setPhone(InputSanitizer.sanitize(request.phone()));
@@ -47,6 +57,9 @@ public class ClientService {
 
     public ClientResponse patch(Long id, ClientPatchRequest request) {
         Client client = getOrThrow(id);
+        if (request.email() != null && clientRepository.existsByEmailAndIdNot(request.email(), id)) {
+            throw emailInUse();
+        }
         if (request.name() != null) client.setName(InputSanitizer.sanitize(request.name()));
         if (request.email() != null) client.setEmail(request.email());
         if (request.phone() != null) client.setPhone(InputSanitizer.sanitize(request.phone()));
@@ -56,6 +69,10 @@ public class ClientService {
     public void delete(Long id) {
         getOrThrow(id);
         clientRepository.deleteById(id);
+    }
+
+    private ResponseStatusException emailInUse() {
+        return new ResponseStatusException(HttpStatus.CONFLICT, "E-mail já cadastrado");
     }
 
     private Client getOrThrow(Long id) {

@@ -1,0 +1,44 @@
+type Query {
+    "Busca um prestador pelo ID"
+    provider(id: ID!): Provider
+    "Lista prestadores, com filtro opcional pelo serviço oferecido"
+    providers(service: String): [Provider!]!
+    "Lista os serviços cadastrados de um prestador"
+    servicesByProvider(providerId: ID!): [Service!]!
+}
+
+type Mutation {
+    "Contrata um serviço para um cliente"
+    bookService(serviceId: ID!, clientId: ID!): Booking!
+}
+
+type Provider {
+    id: ID!
+    name: String
+    email: String
+    phone: String
+    service: String
+    services: [Service!]!
+}
+
+type Client {
+    id: ID!
+    name: String
+    email: String
+    phone: String
+}
+
+type Service {
+    id: ID!
+    title: String!
+    price: Float!
+    provider: Provider!
+}
+
+type Booking {
+    id: ID!
+    status: String!
+    createdAt: String!
+    service: Service!
+    client: Client!
+}

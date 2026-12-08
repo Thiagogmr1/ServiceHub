@@ -17,6 +17,7 @@ services:
       retries: 10
     networks:
       - servicehub-net
+    restart: unless-stopped
 
   api:
     build:
@@ -32,14 +33,17 @@ services:
       JWT_SECRET: ${JWT_SECRET}
       ADMIN_EMAIL: ${ADMIN_EMAIL}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:5173,http://localhost:8080}
     depends_on:
       postgres:
         condition: service_healthy
     networks:
       - servicehub-net
+    restart: unless-stopped
 
 volumes:
   postgres_data:
 
 networks:
   servicehub-net:
+    driver: bridge

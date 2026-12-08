@@ -10,6 +10,7 @@ import com.servicehub.repository.ClientRepository;
 import com.servicehub.repository.ProviderRepository;
 import com.servicehub.repository.ServiceOfferingRepository;
 import com.servicehub.util.InputSanitizer;
+import io.micrometer.core.instrument.MeterRegistry;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -21,19 +22,24 @@ import java.util.List;
 @Service
 public class CatalogService {
 
+    private static final String BOOKINGS_CREATED_METRIC = "servicehub.bookings.created";
+
     private final ProviderRepository providerRepository;
     private final ClientRepository clientRepository;
     private final ServiceOfferingRepository serviceOfferingRepository;
     private final BookingRepository bookingRepository;
+    private final MeterRegistry meterRegistry;
 
     public CatalogService(ProviderRepository providerRepository,
                           ClientRepository clientRepository,
                           ServiceOfferingRepository serviceOfferingRepository,
-                          BookingRepository bookingRepository) {
+                          BookingRepository bookingRepository,
+                          MeterRegistry meterRegistry) {
         this.providerRepository = providerRepository;
         this.clientRepository = clientRepository;
         this.serviceOfferingRepository = serviceOfferingRepository;
         this.bookingRepository = bookingRepository;
+        this.meterRegistry = meterRegistry;
     }
 
     public Provider findProvider(Long id) {
@@ -83,6 +89,8 @@ public class CatalogService {
         booking.setClient(client);
         booking.setStatus(BookingStatus.PENDING);
         booking.setCreatedAt(Instant.now());
-        return bookingRepository.save(booking);
+        Booking saved = bookingRepository.save(booking);
+        meterRegistry.counter(BOOKINGS_CREATED_METRIC, "status", saved.getStatus().name()).increment();
+        return saved;
     }
 }
