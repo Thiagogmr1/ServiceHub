@@ -12,6 +12,6 @@ public class InfoController {
 
     @GetMapping("/info")
     public Map<String, String> info() {
-        return Map.of("status", "UP", "version", "1.0.0", "message", "ServiceHub API");
+        return Map.of("status", "OK", "version", "1.0.0", "message", "ServiceHub API");
     }
 }
