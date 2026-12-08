@@ -20,6 +20,7 @@ public class AdminInitializer {
         return args -> {
             if (!userRepository.existsByEmail(email)) {
                 User admin = new User();
+                admin.setFullName("Administrador");
                 admin.setEmail(email);
                 admin.setPassword(passwordEncoder.encode(password));
                 admin.setRole(Role.ADMIN);

@@ -47,6 +47,7 @@ public class AuthService {
 
         User user = new User();
         user.setEmail(email);
+        user.setFullName(request.fullName().trim());
         user.setPassword(passwordEncoder.encode(request.password()));
         user.setRole(request.role());
         return UserResponse.from(userRepository.save(user));
@@ -58,6 +59,6 @@ public class AuthService {
                         request.email().trim().toLowerCase(), request.password()));
 
         UserDetails user = (UserDetails) authentication.getPrincipal();
-        return new AuthResponse(jwtService.generateToken(user), "Bearer");
+        return new AuthResponse(jwtService.generateToken(user), "Bearer", 86400L);
     }
 }
